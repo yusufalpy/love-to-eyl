@@ -1557,7 +1557,7 @@
                 heart.style.fontSize = (Math.random() * 12 + 16) + "px";
             } else if (isFirstAnniversaryDay()) {
                 const heartSymbols = ["❤️", "💖", "🤍", "💕", "💗", "💘"];
-                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartTypes.length)];
+                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
                 heart.style.fontSize = (Math.random() * 14 + 18) + "px";
             } else {
                 heart.innerHTML = "❤️";
