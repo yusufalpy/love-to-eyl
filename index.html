@@ -293,54 +293,101 @@
             display: block;
         }
 
-        /* Açılır Aşk Zarfı */
-        .envelope-box {
-            background: rgba(255, 240, 243, 0.85);
-            border: 2px dashed #ff8fa3;
-            border-radius: 20px;
-            padding: 20px;
+        /* 21 Aralık "En Uzun Gece" Kartı (Karanlıktan Aydınlığa) */
+        .solstice-box {
+            position: relative;
+            border-radius: 24px;
+            padding: 30px 22px;
+            overflow: hidden;
+            background: linear-gradient(160deg, #0d1321 0%, #1d2d44 55%, #3e2c41 100%);
+            color: #f8f9fa;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(13, 19, 33, 0.28);
+            transition: background 1.2s ease, color 0.8s ease, box-shadow 1s ease, border-color 0.8s ease;
             cursor: pointer;
-            user-select: none;
+        }
+
+        .solstice-box.lit {
+            background: linear-gradient(145deg, #fff0f3 0%, #ffccd5 50%, #ffb3c6 100%);
+            color: #590d22;
+            border-color: rgba(255, 77, 109, 0.5);
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.25);
+        }
+
+        .solstice-stars {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(2px 2px at 18% 22%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1.5px 1.5px at 35% 65%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(2px 2px at 70% 25%, rgba(255,255,255,0.85), transparent),
+                radial-gradient(1.5px 1.5px at 82% 70%, rgba(255,255,255,0.75), transparent),
+                radial-gradient(1px 1px at 52% 40%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1.5px 1.5px at 24% 80%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(2px 2px at 88% 18%, rgba(255,255,255,0.9), transparent);
+            transition: opacity 0.9s ease;
+            animation: twinkle 3s ease-in-out infinite alternate;
+        }
+
+        .solstice-box.lit .solstice-stars {
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.55; }
+            100% { opacity: 1; }
+        }
+
+        .solstice-icon {
+            font-size: 2.7rem;
+            display: inline-block;
+            margin-bottom: 10px;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            z-index: 2;
+        }
+
+        .solstice-box.lit .solstice-icon {
+            transform: scale(1.18) rotate(8deg);
+        }
+
+        .solstice-text {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 0.98rem;
+            line-height: 1.65;
+            margin: 0 0 18px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .solstice-btn {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
             transition: all 0.3s ease;
         }
 
-        .envelope-box:hover {
-            background: #ffffff;
+        .solstice-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
             transform: translateY(-2px);
         }
 
-        .envelope-icon {
-            font-size: 2.4rem;
-            display: block;
-            margin-bottom: 6px;
-            transition: transform 0.35s ease;
-        }
-
-        .envelope-box.open .envelope-icon {
-            transform: scale(1.15) rotate(-6deg);
-        }
-
-        .letter-paper {
-            max-height: 0;
-            overflow: hidden;
-            opacity: 0;
-            transition: max-height 0.55s ease, opacity 0.45s ease, margin-top 0.35s ease;
-            text-align: left;
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 0 18px;
-            font-family: 'Quicksand', sans-serif;
-            line-height: 1.7;
-            font-size: 0.95rem;
-            color: #590d22;
-            box-shadow: inset 0 0 14px rgba(255, 77, 109, 0.08);
-        }
-
-        .envelope-box.open .letter-paper {
-            max-height: 550px;
-            opacity: 1;
-            margin-top: 16px;
-            padding: 18px;
+        .solstice-box.lit .solstice-btn {
+            background: #ff4d6d;
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 6px 16px rgba(255, 77, 109, 0.35);
         }
 
         /* Bizim Hikayemiz (Zaman Çizelgesi) */
@@ -409,7 +456,6 @@
             font-size: 0.92rem;
         }
 
-        /* Zaman Çizelgesi Sonu: Bir Sürü Anımız Kapanış Maddesi */
         .timeline-item.more-memories {
             background: linear-gradient(135deg, rgba(255, 240, 243, 0.9), rgba(255, 255, 255, 0.85));
             border: 1.5px dashed #ff8fa3;
@@ -718,18 +764,17 @@
             </div>
         </div>
 
-        <!-- 4. Kart: Açılır Aşk Zarfı -->
+        <!-- 4. Kart: 21 Aralık "En Uzun Gece" Kartı -->
         <div class="card">
-            <h2 class="section-title">Sana Bir Notum Var</h2>
-            <p class="section-sub">Okumak için zarfa dokun</p>
-            <div class="envelope-box" id="envelope" onclick="toggleEnvelope()">
-                <span class="envelope-icon" id="env-icon">💌</span>
-                <strong id="env-label">Zarfı Aç</strong>
-                <div class="letter-paper">
-                    Canım sevgilim,<br><br>
-                    Seninle geçirdiğim her gün hayatımın en güzel sayfası. Gülüşünle içimi ısıttığın, en sıradan anları bile unutulmaz kıldığın için iyi ki varsın. Seni her geçen gün daha da çok seviyorum.<br><br>
-                    <em>— Yusuf 🤍</em>
-                </div>
+            <h2 class="section-title">En Uzun Gece</h2>
+            <p class="section-sub">21 Aralık 2025'e küçük bir gönderme</p>
+            <div class="solstice-box" id="solstice-box" onclick="toggleSolstice()">
+                <div class="solstice-stars"></div>
+                <span class="solstice-icon" id="solstice-icon">🌙</span>
+                <p class="solstice-text" id="solstice-text">
+                    21 Aralık, yılın en uzun gecesiydi...
+                </p>
+                <button type="button" class="solstice-btn" id="solstice-btn">Işığı Yak ✨</button>
             </div>
         </div>
 
@@ -844,7 +889,6 @@
                         <div class="timeline-title">1. Yıl Dönümümüz ❤️</div>
                         <p class="timeline-desc">Birlikte devirdiğimiz ilk 1 yıl ve önümüzdeki nice güzel yılların başlangıcı.</p>
                     </div>
-                    <!-- Bir Sürü Anımız Kapanış Maddesi -->
                     <div class="timeline-item more-memories">
                         <div class="timeline-title">Ve Daha Nicesi... ✨</div>
                         <p class="timeline-desc">Bunlar ve bunlar gibi sayamadığımız bir sürü güzel anımız... Yan yana olduğumuz her an yeni bir hatıra, önümüzdeki yıllarda birlikte yazacağımız daha çok hikayemiz var 🤍</p>
@@ -1009,10 +1053,30 @@
             }
         }
 
+        // "En Uzun Gece" Kartı (Karanlıktan Aydınlığa)
+        function toggleSolstice() {
+            const box = document.getElementById("solstice-box");
+            const icon = document.getElementById("solstice-icon");
+            const text = document.getElementById("solstice-text");
+            const btn = document.getElementById("solstice-btn");
+
+            box.classList.toggle("lit");
+            if (box.classList.contains("lit")) {
+                icon.textContent = "☀️";
+                text.innerHTML = "Yılın en uzun gecesinde başladık...<br>Ve o geceden beri her günüm seninle daha aydınlık, daha güzel 🤍";
+                btn.textContent = "Geceye Dön 🌙";
+                launchHeartBurst(20);
+            } else {
+                icon.textContent = "🌙";
+                text.innerHTML = "21 Aralık, yılın en uzun gecesiydi...";
+                btn.textContent = "Işığı Yak ✨";
+            }
+        }
+
         // Yoğun Kalp Yağmuru Dalgası
-        function launchHeartBurst() {
+        function launchHeartBurst(count = 45) {
             const heartTypes = ["❤️", "💖", "🤍", "💕", "💗", "💘"];
-            for (let i = 0; i < 45; i++) {
+            for (let i = 0; i < count; i++) {
                 setTimeout(() => {
                     const heart = document.createElement("div");
                     heart.classList.add("heart");
@@ -1033,21 +1097,6 @@
             const btn = document.getElementById("expand-timeline-btn");
             scrollBox.classList.toggle("expanded");
             btn.textContent = scrollBox.classList.contains("expanded") ? "Listeyi Daralt ▴" : "Tüm Hikayeyi Aç ▾";
-        }
-
-        // Zarf Aç / Kapa
-        function toggleEnvelope() {
-            const env = document.getElementById("envelope");
-            const icon = document.getElementById("env-icon");
-            const label = document.getElementById("env-label");
-            env.classList.toggle("open");
-            if (env.classList.contains("open")) {
-                icon.innerText = "📖";
-                label.innerText = "Notu Kapat";
-            } else {
-                icon.innerText = "💌";
-                label.innerText = "Zarfı Aç";
-            }
         }
 
         // "Neden Sen?" Kartları
@@ -1155,7 +1204,7 @@
             heart.classList.add("heart");
             if (isFirstAnniversaryDay()) {
                 const heartSymbols = ["❤️", "💖", "🤍", "💕", "💗", "💘"];
-                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartTypes.length)];
                 heart.style.fontSize = (Math.random() * 14 + 18) + "px";
             } else {
                 heart.innerHTML = "❤️";
