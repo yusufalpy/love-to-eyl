@@ -34,6 +34,15 @@
             transition: background 1.4s ease, color 1s ease;
         }
 
+        /* Kilit ekranı açıkken arkadaki sayfanın kaymasını tamamen engelle */
+        body.locked,
+        html.locked {
+            overflow: hidden;
+            height: 100%;
+            position: fixed;
+            width: 100%;
+        }
+
         /* 1. Yıl Kutlama Teması */
         body.anniversary-day {
             background: linear-gradient(-45deg, #ff758f, #ffccd5, #ffb3c6, #ff8fa3);
@@ -837,6 +846,8 @@
             align-items: center;
             z-index: 9999;
             font-family: 'Quicksand', sans-serif;
+            touch-action: none;
+            overscroll-behavior: none;
             transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s ease;
         }
 
@@ -952,7 +963,7 @@
         .shake { animation: shake 0.3s ease-in-out; }
     </style>
 </head>
-<body>
+<body class="locked">
     <div id="lock-screen" class="lock-overlay">
         <div class="lock-card">
             <div class="wax-seal">💌</div>
@@ -1256,7 +1267,11 @@
 
             if (cleanedValue === SECRET_DATE) {
                 errorMsg.textContent = "";
+                input.blur(); // Klavyeyi kapatır ve odağı kaldırır
+                document.body.classList.remove("locked"); // Arka sayfa kaydırmasını açar
                 document.getElementById("lock-screen").classList.add("unlocked");
+                window.scrollTo({ top: 0, behavior: "instant" }); // Sayfayı en başa çeker
+                setTimeout(() => window.scrollTo(0, 0), 50); // iPhone Safari için garanti sıfırlama
                 isUnlocked = true;
 
                 const audio = document.getElementById("bgMusic");
