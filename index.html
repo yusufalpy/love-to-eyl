@@ -31,13 +31,44 @@
             overflow-x: hidden;
             color: #590d22;
             cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" style="font-size:20px"><text y="18">❤️</text></svg>'), auto;
-            transition: background 1s ease;
+            transition: background 1.4s ease, color 1s ease;
         }
 
         /* 1. Yıl Kutlama Teması */
         body.anniversary-day {
             background: linear-gradient(-45deg, #ff758f, #ffccd5, #ffb3c6, #ff8fa3);
             background-size: 400% 400%;
+        }
+
+        /* "En Uzun Gece" Aşamalarına Göre Tüm Sayfa Arka Plan Temaları */
+        body.theme-stage-1 {
+            background: linear-gradient(-45deg, #040712, #0b132b, #1c2541, #0f172a);
+            background-size: 400% 400%;
+        }
+
+        body.theme-stage-2 {
+            background: linear-gradient(-45deg, #070b1e, #161b40, #3a2352, #1e1b4b);
+            background-size: 400% 400%;
+        }
+
+        body.theme-stage-3 {
+            background: linear-gradient(-45deg, #271f54, #7b3b62, #d96b7c, #ffb3a7);
+            background-size: 400% 400%;
+        }
+
+        /* Koyu temalarda kartların okunabilirliğini koruma */
+        body.theme-stage-1 .card,
+        body.theme-stage-2 .card,
+        body.theme-stage-1 .closing-note-card,
+        body.theme-stage-2 .closing-note-card {
+            background: rgba(255, 255, 255, 0.72);
+            border-color: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.28);
+        }
+
+        body.theme-stage-3 .card,
+        body.theme-stage-3 .closing-note-card {
+            background: rgba(255, 255, 255, 0.45);
         }
 
         @keyframes gradient {
@@ -69,7 +100,7 @@
             border: 1px solid rgba(255, 255, 255, 0.45);
             box-shadow: 0 25px 45px rgba(0, 0, 0, 0.09);
             position: relative;
-            transition: border 0.5s ease, box-shadow 0.5s ease;
+            transition: border 0.5s ease, box-shadow 0.5s ease, background 1.2s ease;
         }
 
         body.anniversary-day .hero-card {
@@ -762,6 +793,7 @@
             text-align: center;
             border: 1px dashed rgba(255, 77, 109, 0.45);
             box-shadow: 0 15px 35px rgba(122, 0, 38, 0.06);
+            transition: background 1.2s ease;
         }
 
         .closing-note-text {
@@ -780,7 +812,7 @@
             margin: 0;
         }
 
-        /* Uçuşan Kalpler */
+        /* Uçuşan Kalpler / Yıldızlar */
         .heart {
             position: fixed;
             font-size: 20px;
@@ -1306,35 +1338,40 @@
             }
         }
 
-        // "En Uzun Gece, En Güzel Başlangıç" 4 Aşamalı Gelişmiş Sinematik Sahne
+        // "En Uzun Gece, En Güzel Başlangıç" 4 Aşamalı Gelişmiş Sinematik Sahne + Tüm Sayfa Teması
         const solsticeStages = [
             {
                 icon: "🌙",
                 text: "21 Aralık 2025...<br>Yılın en uzun gecesiydi.",
                 btn: "Devam Et ✨",
-                className: ""
+                className: "",
+                bodyTheme: "theme-stage-1"
             },
             {
                 icon: "",
                 text: "Karanlığın en derin olduğu o gece,<br>yıldızlar gökyüzünde bir kalp çizdi.",
                 btn: "Sabaha Doğru 🌅",
-                className: "stage-2"
+                className: "stage-2",
+                bodyTheme: "theme-stage-2"
             },
             {
                 icon: "🌅",
                 text: "Zaman aktı, gece yavaşça aydınlandı...<br>Ve o gece en güzel başlangıcımıza dönüştü.",
                 btn: "Güneş Aydınlandı ☀️",
-                className: "stage-3"
+                className: "stage-3",
+                bodyTheme: "theme-stage-3"
             },
             {
                 icon: "🤍",
                 text: "<strong>En uzun geceydi…</strong><br>ama benim en güzel başlangıcımdı.<br>İyi ki varsın bitanem 🤍",
                 btn: "Tekrar Yaşa ↺",
-                className: "stage-4"
+                className: "stage-4",
+                bodyTheme: ""
             }
         ];
 
         let currentSolsticeStage = 0;
+        let activeBodyTheme = "";
 
         function nextSolsticeStage() {
             currentSolsticeStage = (currentSolsticeStage + 1) % solsticeStages.length;
@@ -1344,6 +1381,13 @@
             const text = document.getElementById("solstice-text");
             const btn = document.getElementById("solstice-btn");
             const dots = document.querySelectorAll("#solstice-box .s-dot");
+
+            // Sayfa arka plan temasını güncelle
+            document.body.classList.remove("theme-stage-1", "theme-stage-2", "theme-stage-3");
+            activeBodyTheme = stage.bodyTheme;
+            if (activeBodyTheme) {
+                document.body.classList.add(activeBodyTheme);
+            }
 
             box.className = "solstice-box" + (stage.className ? " " + stage.className : "");
             text.classList.add("fade-out");
@@ -1359,11 +1403,12 @@
                 dot.classList.toggle("active", idx === currentSolsticeStage);
             });
 
+            if (navigator.vibrate) {
+                navigator.vibrate(currentSolsticeStage === 3 ? [80, 70, 120] : 25);
+            }
+
             if (currentSolsticeStage === 3) {
                 launchHeartBurst(32);
-                if (navigator.vibrate) {
-                    navigator.vibrate([80, 70, 120]);
-                }
             }
         }
 
@@ -1493,17 +1538,31 @@
             }
         }
 
-        // Sürekli Kalp Yağmuru
+        // Sürekli Kalp / Yıldız Yağmuru (Aktif temaya göre değişir)
         function createHeart() {
             const heart = document.createElement("div");
             heart.classList.add("heart");
-            if (isFirstAnniversaryDay()) {
+
+            if (activeBodyTheme === "theme-stage-1") {
+                const nightSymbols = ["🌙", "✨", "⭐", "💫"];
+                heart.innerHTML = nightSymbols[Math.floor(Math.random() * nightSymbols.length)];
+                heart.style.fontSize = (Math.random() * 12 + 14) + "px";
+            } else if (activeBodyTheme === "theme-stage-2") {
+                const starSymbols = ["✨", "🤍", "💫", "⭐"];
+                heart.innerHTML = starSymbols[Math.floor(Math.random() * starSymbols.length)];
+                heart.style.fontSize = (Math.random() * 12 + 15) + "px";
+            } else if (activeBodyTheme === "theme-stage-3") {
+                const dawnSymbols = ["🌅", "💗", "✨", "💕"];
+                heart.innerHTML = dawnSymbols[Math.floor(Math.random() * dawnSymbols.length)];
+                heart.style.fontSize = (Math.random() * 12 + 16) + "px";
+            } else if (isFirstAnniversaryDay()) {
                 const heartSymbols = ["❤️", "💖", "🤍", "💕", "💗", "💘"];
-                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartTypes.length)];
                 heart.style.fontSize = (Math.random() * 14 + 18) + "px";
             } else {
                 heart.innerHTML = "❤️";
             }
+
             heart.style.left = Math.random() * 100 + "vw";
             heart.style.animationDuration = (Math.random() * 3 + 2.5) + "s";
             document.body.appendChild(heart);
