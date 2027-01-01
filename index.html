@@ -307,19 +307,50 @@
             color: #800f2f;
         }
 
-        /* 1. Yıl Zaman Kapsülü */
+        /* 1. Yıl Zaman Kapsülü & Kilit Açılma Animasyonu */
         .capsule-box {
             background: rgba(255, 255, 255, 0.6);
             border: 2px solid #ffccd5;
             border-radius: 20px;
             padding: 20px;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
         }
 
         body.anniversary-day .capsule-box {
             background: linear-gradient(135deg, #fff0f3, #ffe5ec);
             border: 2px solid #ff4d6d;
             cursor: pointer;
+            box-shadow: 0 8px 22px rgba(255, 77, 109, 0.15);
+        }
+
+        .capsule-box.unlocking {
+            animation: capsuleUnlockPop 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes capsuleUnlockPop {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.5); }
+            45% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(255, 77, 109, 0); }
+            100% { transform: scale(1); box-shadow: 0 8px 22px rgba(255, 77, 109, 0.18); }
+        }
+
+        .lock-anim-icon {
+            display: inline-block;
+            font-size: 1.25rem;
+            margin-right: 4px;
+            transition: transform 0.4s ease;
+        }
+
+        .capsule-box.unlocking .lock-anim-icon {
+            animation: lockPopOpen 0.6s ease;
+        }
+
+        @keyframes lockPopOpen {
+            0% { transform: scale(1) rotate(0deg); }
+            30% { transform: scale(1.35) rotate(-18deg); }
+            65% { transform: scale(1.25) rotate(12deg); }
+            100% { transform: scale(1) rotate(0deg); }
         }
 
         .capsule-content {
@@ -332,10 +363,24 @@
             font-size: 0.95rem;
             text-align: left;
             color: #590d22;
+            opacity: 0;
+            transform: translateY(-10px);
         }
 
         .capsule-box.revealed .capsule-content {
             display: block;
+            animation: revealLetter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes revealLetter {
+            from {
+                opacity: 0;
+                transform: translateY(-12px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         /* =========================================================
@@ -1010,7 +1055,7 @@
             <h2 class="section-title">1. Yıla Özel Ufak Bir Sürpriz</h2>
             <div class="capsule-box" id="capsule-box" onclick="openCapsule()">
                 <div id="capsule-status" style="font-weight: 700; font-size: 0.94rem;">
-                    🔒 Zamanı geldiğinde açılacak
+                    <span class="lock-anim-icon" id="capsule-lock-icon">🔓</span> 1. Yılımız Kutlu Olsun Güzelim! Notu Açmak İçin Dokun ❤️
                 </div>
                 <div class="capsule-content">
                     <strong>Nice Yıllarımıza Bitanem 🤍🤍🤍</strong><br><br>
@@ -1195,6 +1240,11 @@
                         <div class="timeline-title">1. Yıl Dönümümüz ❤️</div>
                         <p class="timeline-desc">Birlikte devirdiğimiz ilk 1 yıl ve önümüzdeki nice güzel yılların başlangıcı.</p>
                     </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">30 Aralık 2026</div>
+                        <div class="timeline-title">Sürpriz Kenan Doğulu Konseri 🎤✨</div>
+                        <p class="timeline-desc">Bir anda gelen o harika sürprizle, şarkılara hep bir ağızdan eşlik edip doyasıya eğlendiğimiz unutulmaz gece.</p>
+                    </div>
                     <div class="timeline-item more-memories">
                         <div class="timeline-title">Ve Daha Nicesi... ✨</div>
                         <p class="timeline-desc">Bunlar ve bunlar gibi sayamadığımız bir sürü güzel anımız... Yan yana olduğumuz her an yeni bir hatıra, önümüzdeki yıllarda birlikte yazacağımız daha çok hikayemiz var 🤍</p>
@@ -1307,14 +1357,12 @@
             if (e.key === "Enter") checkPassword();
         });
 
-        // 3 Ocak 2027 00:00 ve Sonrası Kutlama / Sürpriz Kutusu Kontrolü
-        let forcePreviewAnniversary = false;
-        let lastAnniversaryState = false;
+        // Sürpriz Kutusu & 1. Yıl Kutlama Modu (Bundan sonra sürekli açık)
+        let forcePreviewAnniversary = true;
+        let lastAnniversaryState = true;
 
         function isFirstAnniversaryDay() {
-            if (forcePreviewAnniversary) return true;
-            const now = new Date();
-            return now >= new Date("2027-01-03T00:00:00");
+            return true;
         }
 
         function syncAnniversaryState() {
@@ -1324,31 +1372,38 @@
 
             if (active) {
                 document.body.classList.add("anniversary-day");
-                capsuleStatus.innerHTML = "💌 1. Yılımız Kutlu Olsun Güzelim! Notu Açmak İçin Dokun ❤️";
+                if (!capsuleBox.classList.contains("revealed")) {
+                    capsuleStatus.innerHTML = '<span class="lock-anim-icon" id="capsule-lock-icon">🔓</span> 1. Yılımız Kutlu Olsun Güzelim! Notu Açmak İçin Dokun ❤️';
+                } else {
+                    capsuleStatus.innerHTML = '<span class="lock-anim-icon" id="capsule-lock-icon">💌</span> Gizli Not Açıldı (Kapatmak İçin Dokun) ❤️';
+                }
                 if (!lastAnniversaryState && isUnlocked) {
                     launchHeartBurst();
                 }
-            } else {
-                document.body.classList.remove("anniversary-day");
-                capsuleBox.classList.remove("revealed");
-                capsuleStatus.innerHTML = "🔒 Zamanı geldiğinde açılacak";
             }
             lastAnniversaryState = active;
         }
 
         function openCapsule() {
-            if (!isFirstAnniversaryDay()) {
-                const box = document.getElementById("capsule-box");
-                box.classList.remove("shake");
-                void box.offsetWidth;
-                box.classList.add("shake");
-                return;
+            const box = document.getElementById("capsule-box");
+            const capsuleStatus = document.getElementById("capsule-status");
+            const isOpening = !box.classList.contains("revealed");
+
+            box.classList.remove("unlocking");
+            void box.offsetWidth;
+            box.classList.add("unlocking");
+
+            box.classList.toggle("revealed");
+
+            if (isOpening) {
+                capsuleStatus.innerHTML = '<span class="lock-anim-icon" id="capsule-lock-icon">💌</span> Gizli Not Açıldı (Kapatmak İçin Dokun) ❤️';
+                launchHeartBurst(38);
+            } else {
+                capsuleStatus.innerHTML = '<span class="lock-anim-icon" id="capsule-lock-icon">🔓</span> 1. Yılımız Kutlu Olsun Güzelim! Notu Açmak İçin Dokun ❤️';
             }
-            document.getElementById("capsule-box").classList.toggle("revealed");
-            launchHeartBurst();
         }
 
-        // Alt yazıya 3 kez tıklayınca sürpriz modunu önizleme
+        // Alt yazıya 3 kez tıklayınca kalp dalgası fırlatır
         let secretClicks = 0;
         let secretTimer = null;
         function handleSecretPreview() {
@@ -1357,9 +1412,7 @@
             secretTimer = setTimeout(() => { secretClicks = 0; }, 1200);
             if (secretClicks >= 3) {
                 secretClicks = 0;
-                forcePreviewAnniversary = !forcePreviewAnniversary;
-                syncAnniversaryState();
-                if (forcePreviewAnniversary) launchHeartBurst();
+                launchHeartBurst();
             }
         }
 
